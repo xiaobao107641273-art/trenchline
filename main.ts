@@ -20,6 +20,10 @@ import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
+const ENTRY_TITLE = 'TRENCHLINE — your broom digs the trench their stone falls into';
+const ENTRY_MECHANISM = 'Sweeping digs permanent trenches (3 depths); later stones crossing a trench are captured and veer 18 degrees along it.';
+const ENTRY_NUMBERS = '4 ends, 12 stones, 4 rings, 2400 pebbles, 3 trench depths, 18 degree capture.';
+console.log(`${ENTRY_TITLE} | ${ENTRY_MECHANISM} | ${ENTRY_NUMBERS}`);
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
