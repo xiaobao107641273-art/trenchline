@@ -1,0 +1,60 @@
+// brush.js — sweeping carves the trench. Grooves persist for the whole
+// end at 3 depths; a stone crossing one is captured and channelled
+// along the groove (up to 18 degrees of deflection), whoever dug it.
+import { TEAMS, TRENCH_DEPTHS, DEFLECT_DEG } from './config.js';
+
+export class Trenches {
+  constructor() { this.segs = []; }
+  carve(x, y, dx, dy, team, stoneId, now) {
+    const last = this.segs[this.segs.length - 1];
+    if (last && last.stoneId === stoneId && Math.hypot(x - last.x2, y - last.y2) < 16) {
+      last.depth = Math.min(TRENCH_DEPTHS, last.depth + 0.34); return;
+    }
+    const m = Math.hypot(dx, dy) || 1;
+    this.segs.push({ x1: x - dx / m * 15, y1: y - dy / m * 15, x2: x + dx / m * 15, y2: y + dy / m * 15, team, stoneId, born: now, depth: 1 });
+  }
+  // Capture: blend the stone's heading toward the groove it is crossing.
+  capture(stone, now) {
+    let best = null, bd = 20;
+    for (const s of this.segs) {
+      if (s.stoneId === stone.id && now - s.born < 1.4) continue;
+      const d = distToSeg(stone.x, stone.y, s);
+      if (d < bd) { bd = d; best = s; }
+    }
+    if (!best) return null;
+    const sp = Math.hypot(stone.vx, stone.vy); if (sp < 12) return null;
+    let gx = best.x2 - best.x1, gy = best.y2 - best.y1;
+    const gm = Math.hypot(gx, gy) || 1; gx /= gm; gy /= gm;
+    if (gx * stone.vx + gy * stone.vy < 0) { gx = -gx; gy = -gy; }
+    const k = 0.028 * best.depth; // deeper trench, harder capture
+    let nx = stone.vx / sp * (1 - k) + gx * k, ny = stone.vy / sp * (1 - k) + gy * k;
+    const nm = Math.hypot(nx, ny) || 1;
+    const boost = 1 + 0.0016 * best.depth; // polished groove runs faster
+    stone.vx = nx / nm * sp * boost; stone.vy = ny / nm * sp * boost;
+    stone.inTrench = best.team;
+    return best;
+  }
+  draw(ctx) {
+    for (const s of this.segs) {
+      const t = TEAMS[s.team];
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(38,84,120,.55)'; ctx.lineWidth = 7 + s.depth * 4;
+      seg(ctx, s);
+      ctx.strokeStyle = t.main; ctx.globalAlpha = 0.5; ctx.lineWidth = 2.4;
+      seg(ctx, s, -5 - s.depth * 2); seg(ctx, s, 5 + s.depth * 2);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6; seg(ctx, s);
+    }
+  }
+}
+function seg(ctx, s, off = 0) {
+  const dx = s.x2 - s.x1, dy = s.y2 - s.y1, m = Math.hypot(dx, dy) || 1;
+  const px = -dy / m * off, py = dx / m * off;
+  ctx.beginPath(); ctx.moveTo(s.x1 + px, s.y1 + py); ctx.lineTo(s.x2 + px, s.y2 + py); ctx.stroke();
+}
+export function distToSeg(x, y, s) {
+  const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L2 = dx * dx + dy * dy || 1;
+  let t = ((x - s.x1) * dx + (y - s.y1) * dy) / L2; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(x - (s.x1 + t * dx), y - (s.y1 + t * dy));
+}
+export { DEFLECT_DEG };
