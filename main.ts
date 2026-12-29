@@ -23,6 +23,10 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const ENTRY_TITLE = 'TRENCHLINE — your broom digs the trench their stone falls into';
 const ENTRY_MECHANISM = 'Sweeping digs permanent trenches (3 depths); later stones crossing a trench are captured and veer 18 degrees along it.';
 const ENTRY_NUMBERS = '4 ends, 12 stones, 4 rings, 2400 pebbles, 3 trench depths, 18 degree capture.';
+const sheetStory =
+  'Across four ends a dozen granite deliveries cross four painted rings and thousands of pebbles; ' +
+  'hard brushing gouges grooves at three depths, and any later rock arriving within eighteen degrees gets hooked into the channel and steered aside.';
+console.log(sheetStory);
 console.log(`${ENTRY_TITLE} | ${ENTRY_MECHANISM} | ${ENTRY_NUMBERS}`);
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
