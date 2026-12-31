@@ -22,6 +22,10 @@ export function applyShot(g, n) {
     stone(g, 0, 852, 300); stone(g, 1, 700, 520);
     g.moving = stone(g, 1, 856, 400, 1.1); g.moving.vx = 150; g.moving.vy = -42;
     g.sweeping = true;
+    // broadcast push-in: house + trench action fill the cover, no empty ice
+    g.camera = { cx: 762, cy: 382, scale: 1.32 };
+    g.sweeping = false;
+    g.captureDemo = true;
     g.message = 'GOLD\'s draw falls into RED\'s trench — and veers wide of the button!';
   } else if (n === 2) { // full sheet, aiming with predicted curl
     g.end = 2; g.score = [1, 1]; g.hammer = 0; g.thrown = [3, 4]; g.phase = 'aim'; g.turn = 0;
@@ -39,6 +43,7 @@ export function applyShot(g, n) {
     stone(g, 1, 880, 470);
     g.moving = stone(g, 0, 672, 406, 0.8); g.moving.vx = 210; g.moving.vy = -14;
     g.sweeping = true;
+    g.camera = { cx: 712, cy: 384, scale: 1.18 };
     g.message = 'Hold to sweep: the stone runs farther and the trench gets deeper.';
   } else if (n === 4) { // settlement
     g.end = 4; g.score = [5, 3]; g.hammer = 1; g.thrown = [6, 6]; g.phase = 'match-over';

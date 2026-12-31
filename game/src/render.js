@@ -4,14 +4,20 @@ import { BRAND, TWIST, NUMBERS, TEAMS, ENDS, STONES_PER_TEAM, HOUSE, HACK } from
 import { drawSheet } from './sheet.js';
 import { drawStone } from './stones.js';
 import { shotStone } from './scoring.js';
+import { cameraFor, applyCamera, worldToScreen } from './camera.js';
 
 export function draw(ctx, g) {
+  const cam = cameraFor(g);
+  applyCamera(ctx, cam);
   drawSheet(ctx);
   g.trenches.draw(ctx);
+  if (g.trail) g.trail.draw(ctx);
   const shot = shotStone(g.stones);
   for (const s of g.stones) drawStone(ctx, s, shot && s.id === shot.id && g.phase !== 'aim');
   if (g.phase === 'aim' && g.turn === 0) drawAim(ctx, g);
   if (g.moving) drawSweepers(ctx, g.moving, g.sweeping);
+  ctx.restore();
+  if (g.captureDemo && g.moving) drawCaptureCallout(ctx, cam, g);
   drawHud(ctx, g);
   if (g.phase === 'end-over' || g.phase === 'match-over') drawScoreboard(ctx, g);
 }
@@ -34,25 +40,70 @@ function drawAim(ctx, g) {
 }
 function drawSweepers(ctx, s, active) {
   for (const side of [-1, 1]) {
-    const x = s.x + 26, y = s.y + side * 34, t = TEAMS[s.team];
+    const x = s.x + 34, y = s.y + side * 46, t = TEAMS[s.team];
     ctx.fillStyle = 'rgba(20,50,70,.3)';
-    ctx.beginPath(); ctx.ellipse(x + 3, y + 16, 13, 5, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = t.main; ctx.beginPath(); ctx.roundRect(x - 9, y - 12, 18, 26, 7); ctx.fill();
-    ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(x, y - 19, 8, 0, 7); ctx.fill();
-    ctx.fillStyle = t.dark; ctx.beginPath(); ctx.arc(x, y - 22, 8, Math.PI, 0); ctx.fill();
-    const sway = active ? Math.sin(performance.now() / 55 + side) * 9 : 0;
-    ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x - 4, y + 2); ctx.lineTo(s.x + 14 + sway, s.y + side * 12); ctx.stroke();
-    ctx.strokeStyle = '#e8c85a'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(s.x + 8 + sway, s.y + side * 12); ctx.lineTo(s.x + 22 + sway, s.y + side * 12); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x + 4, y + 24, 19, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = t.main; ctx.beginPath(); ctx.roundRect(x - 14, y - 18, 28, 40, 10); ctx.fill();
+    ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(x, y - 29, 12, 0, 7); ctx.fill();
+    ctx.fillStyle = t.dark; ctx.beginPath(); ctx.arc(x, y - 33, 12, Math.PI, 0); ctx.fill();
+    const sway = active ? Math.sin(performance.now() / 55 + side) * 13 : 0;
+    ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.lineTo(s.x + 18 + sway, s.y + side * 16); ctx.stroke();
+    ctx.strokeStyle = '#e8c85a'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(s.x + 8 + sway, s.y + side * 16); ctx.lineTo(s.x + 30 + sway, s.y + side * 16); ctx.stroke();
   }
   if (active) {
-    ctx.font = '900 21px system-ui'; ctx.textAlign = 'center';
+    ctx.font = '900 24px system-ui'; ctx.textAlign = 'center';
     ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(14,42,58,.8)'; ctx.lineWidth = 4;
-    ctx.strokeText('SWEEPING — DIGGING THE TRENCH', s.x + 6, s.y - 74);
-    ctx.fillText('SWEEPING — DIGGING THE TRENCH', s.x + 6, s.y - 74);
+    ctx.strokeText('SWEEPING — DIGGING THE TRENCH', s.x + 6, s.y - 96);
+    ctx.fillText('SWEEPING — DIGGING THE TRENCH', s.x + 6, s.y - 96);
   }
 }
+
+// Cover causality in one frame: dashed = the draw GOLD meant (to the
+// button), solid cyan = where RED's trench actually takes it, 18° off.
+function drawCaptureCallout(ctx, cam, g) {
+  const [mx, my] = worldToScreen(cam, g.moving.x, g.moving.y);
+  const [bx, by] = worldToScreen(cam, HOUSE.x, HOUSE.y);
+  const [dx, dy] = worldToScreen(cam, 1032, 292);
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 4; ctx.setLineDash([10, 9]);
+  ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#00c2ff'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(mx, my); ctx.quadraticCurveTo((mx + dx) / 2, my - 26, dx, dy); ctx.stroke();
+  const ang = Math.atan2(dy - (my - 26), dx - (mx + dx) / 2);
+  ctx.fillStyle = '#00c2ff';
+  ctx.beginPath();
+  ctx.moveTo(dx + Math.cos(ang) * 22, dy + Math.sin(ang) * 22);
+  ctx.lineTo(dx + Math.cos(ang + 2.55) * 20, dy + Math.sin(ang + 2.55) * 20);
+  ctx.lineTo(dx + Math.cos(ang - 2.55) * 20, dy + Math.sin(ang - 2.55) * 20);
+  ctx.closePath(); ctx.fill();
+  // labels with dark pills so they survive the contact sheet
+  pill(ctx, 'MEANT: THE BUTTON', (mx + bx) / 2 - 86, (my + by) / 2 + 58, '#173a4d');
+  pill(ctx, 'CAPTURED 18°', (mx + dx) / 2 + 66, my - 92, '#006b96');
+  // inset: how the trap was set, bottom-left
+  ctx.fillStyle = 'rgba(8,32,48,.88)';
+  ctx.beginPath(); ctx.roundRect(26, 486, 452, 142, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,194,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd35c'; ctx.font = '900 19px system-ui';
+  ctx.fillText('1  RED SWEEPS — DIGS THE TRENCH', 44, 520);
+  ctx.fillStyle = '#9fe8ff';
+  ctx.fillText('2  GOLD DRAWS — FALLS IN, VEERS 18°', 44, 552);
+  ctx.fillStyle = '#fff'; ctx.font = '700 17px system-ui';
+  ctx.fillText('The loser reshapes the ice. The leader pays.', 44, 590);
+  ctx.restore();
+}
+function pill(ctx, text, x, y, bg) {
+  ctx.font = '900 20px system-ui';
+  const w = ctx.measureText(text).width + 26;
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 24, w, 34, 17); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.fillText(text, x, y);
+}
+
 export function drawHud(ctx, g) {
   ctx.fillStyle = 'rgba(10,32,46,.92)'; ctx.fillRect(0, 0, 1280, 108);
   ctx.textAlign = 'left';

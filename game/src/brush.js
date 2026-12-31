@@ -35,15 +35,30 @@ export class Trenches {
     return best;
   }
   draw(ctx) {
+    // glowing carved ice, never a grey road: deep-blue shadow trench,
+    // cyan glow walls, white fractured core, ice chips kicked up along
+    // the groove, team colour only as thin rails marking who dug it.
     for (const s of this.segs) {
       const t = TEAMS[s.team];
       ctx.lineCap = 'round';
-      ctx.strokeStyle = 'rgba(38,84,120,.55)'; ctx.lineWidth = 7 + s.depth * 4;
+      ctx.strokeStyle = '#084a7d'; ctx.lineWidth = 9 + s.depth * 3.2;
       seg(ctx, s);
-      ctx.strokeStyle = t.main; ctx.globalAlpha = 0.5; ctx.lineWidth = 2.4;
-      seg(ctx, s, -5 - s.depth * 2); seg(ctx, s, 5 + s.depth * 2);
+      ctx.strokeStyle = '#00a8e0'; ctx.lineWidth = 5 + s.depth * 2.1;
+      seg(ctx, s);
+      ctx.strokeStyle = '#c8f4ff'; ctx.lineWidth = 2.2;
+      seg(ctx, s);
+      ctx.strokeStyle = t.main; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.6;
+      seg(ctx, s, -5.5 - s.depth * 1.7); seg(ctx, s, 5.5 + s.depth * 1.7);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6; seg(ctx, s);
+      // deterministic ice chips along the cut
+      const dx = s.x2 - s.x1, dy = s.y2 - s.y1, m = Math.hypot(dx, dy) || 1;
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      for (let i = 0; i < 5; i++) {
+        const f = (i + 0.5) / 5, side = i % 2 ? 1 : -1;
+        const cx = s.x1 + dx * f - dy / m * side * (9 + s.depth * 2);
+        const cy = s.y1 + dy * f + dx / m * side * (9 + s.depth * 2);
+        ctx.beginPath(); ctx.arc(cx, cy, 1.8 + (i % 3), 0, 7); ctx.fill();
+      }
     }
   }
 }

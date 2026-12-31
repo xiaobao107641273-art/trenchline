@@ -3,7 +3,19 @@
 import { HOUSE, HACK } from './config.js';
 import { distToButton } from './stones.js';
 
+// GOLD skip personalities: patient when ahead (guards, soft draws),
+// desperate when behind (take-outs, harder weight, more curl).
+export const SKIP_PERSONALITIES = {
+  patient: { power: 0.98, curl: 0.55, sweep: 0.55 },
+  balanced: { power: 1.0, curl: 0.75, sweep: 0.72 },
+  desperate: { power: 1.07, curl: 1.0, sweep: 0.92 },
+};
+export function personalityFor(scoreDiff) {
+  return scoreDiff > 1 ? SKIP_PERSONALITIES.patient
+    : scoreDiff < -1 ? SKIP_PERSONALITIES.desperate : SKIP_PERSONALITIES.balanced;
+}
 export function planThrow(stones, trenches, stonesLeft, scoreDiff) {
+  const persona = personalityFor(scoreDiff);
   const reds = stones.filter(s => s.live && s.team === 0 && distToButton(s) < 175)
     .sort((a, b) => distToButton(a) - distToButton(b));
   const golds = stones.filter(s => s.live && s.team === 1 && distToButton(s) < 175);
@@ -25,6 +37,6 @@ export function planThrow(stones, trenches, stonesLeft, scoreDiff) {
   const angle = Math.atan2(dy, dx) + err;
   // friction 74 px/s^2: v = sqrt(2*a*d), take-outs hit harder
   let power = Math.sqrt(2 * 74 * dist) * (kind === 'take-out' ? 1.34 : kind === 'guard' ? 0.94 : 1.015);
-  power *= 1 + (Math.random() - 0.5) * 0.035;
-  return { angle, power, spin: (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5), kind, sweep: Math.random() < 0.72 };
+  power *= persona.power * (1 + (Math.random() - 0.5) * 0.035);
+  return { angle, power, spin: (Math.random() < 0.5 ? -1 : 1) * persona.curl * (0.6 + Math.random() * 0.4), kind, sweep: Math.random() < persona.sweep };
 }

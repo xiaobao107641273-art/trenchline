@@ -7,13 +7,15 @@ import { Match } from './ends.js';
 import { planThrow } from './ai.js';
 import { draw } from './render.js';
 import { applyShot } from './shots.js';
+import { GhostTrail } from './replay.js';
+import { captureLine, settleLine, throwLine } from './commentary.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const match = new Match();
 const g = {
   stones: [], trenches: new Trenches(), aimAngle: 0, power: 455, spin: 0.6,
-  moving: null, sweeping: false, aiTimer: 0, aiSweep: false,
+  moving: null, sweeping: false, aiTimer: 0, aiSweep: false, trail: new GhostTrail(), captured: false,
   get end() { return match.end; }, set end(v) { match.end = v; },
   get score() { return match.score; }, set score(v) { match.score = v; },
   get hammer() { return match.hammer; }, set hammer(v) { match.hammer = v; },
@@ -62,8 +64,8 @@ function tryThrow() {
 function throwStone(team, angle, power, spin) {
   const s = makeStone(team, HACK.x, HACK.y);
   s.thrown = true; s.vx = Math.cos(angle) * power; s.vy = Math.sin(angle) * power; s.spin = spin;
-  g.stones.push(s); g.moving = s; match.thrown[team]++; match.phase = 'sliding';
-  match.message = team === 0 ? 'Stone away — hold mouse/Space to sweep and dig!' : 'GOLD throws…';
+  g.stones.push(s); g.moving = s; g.trail.reset(); g.captured = false; match.thrown[team]++; match.phase = 'sliding';
+  match.message = throwLine(team, 'draw');
 }
 function startNextEnd() {
   match.nextEnd(); g.stones = []; g.trenches = new Trenches(); g.moving = null;
@@ -91,6 +93,13 @@ function update(dt) {
     g.sweeping = !!(g.moving && speed(g.moving) >= 4 &&
       ((g.moving.team === 0 && (mouseDown || spaceDown)) || (g.moving.team === 1 && g.aiSweep)));
     stepStones(g.stones, g.trenches, g.sweeping ? g.moving.id : -1, now, dt);
+    if (g.moving && g.moving.live) {
+      g.trail.record(g.moving.x, g.moving.y);
+      if (!g.captured && g.moving.inTrench >= 0 && g.moving.inTrench !== g.moving.team) {
+        g.captured = true;
+        match.message = captureLine(g.moving.team, g.moving.inTrench);
+      }
+    }
     if (!anyMoving && g.stones.every(s => !s.live || speed(s) < 4)) settle();
   } else g.sweeping = false;
 }
@@ -103,10 +112,7 @@ function settle() {
   g.moving = null;
   if (match.endDone) {
     const r = match.finishEnd(g.stones);
-    match.message = match.phase === 'match-over'
-      ? `Match over: RED ${match.score[0]} — ${match.score[1]} GOLD. Press R.`
-      : r.team < 0 ? 'Blank end. Click or press N for the next end.'
-      : `${TEAMS[r.team].name} scores ${r.points}. Click or press N — fresh ice, trenches filled.`;
+    match.message = settleLine(r, match.score, match.phase);
   } else {
     match.nextTurn(); match.phase = 'aim';
     if (match.turn === 1) { g.aiTimer = 0.9; match.message = 'GOLD to throw. Your trench is waiting for them.'; }
