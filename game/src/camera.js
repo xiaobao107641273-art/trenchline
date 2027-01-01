@@ -1,5 +1,5 @@
 // camera.js — broadcast camera: full sheet while aiming, then a smooth
-// push-in that follows the stone into the house so sweepers, trench
+// push-in that follows the stone into the house so sweepers, lane
 // capture and the button fight read at hero size, not postage size.
 export function cameraFor(g) {
   if (g.camera) return g.camera;

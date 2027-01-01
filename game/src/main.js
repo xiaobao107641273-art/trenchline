@@ -1,5 +1,5 @@
-// main.js — TRENCHLINE game loop and input. Mouse aims, wheel sets
-// weight, A/D sets curl, click/Space throws, holding sweeps and digs.
+// main.js — GLASSLANE game loop and input. Mouse aims, wheel sets
+// weight, A/D sets curl, click/Space throws, holding sweeps and polishes.
 import { HACK, TEAMS } from './config.js';
 import { Trenches } from './brush.js';
 import { makeStone, stepStones, speed } from './stones.js';
@@ -29,7 +29,7 @@ const g = {
 };
 const shot = new URLSearchParams(location.search).get('shot');
 if (shot) applyShot(g, Number(shot));
-else { match.turn = 1; g.aiTimer = 1.2; match.message = 'GOLD throws first. Watch the lane — then dig yours.'; }
+else { match.turn = 1; g.aiTimer = 1.2; match.message = 'GOLD throws first. Watch their lane — then polish yours.'; }
 
 let mouseDown = false, spaceDown = false;
 canvas.addEventListener('mousemove', e => {
@@ -115,8 +115,8 @@ function settle() {
     match.message = settleLine(r, match.score, match.phase);
   } else {
     match.nextTurn(); match.phase = 'aim';
-    if (match.turn === 1) { g.aiTimer = 0.9; match.message = 'GOLD to throw. Your trench is waiting for them.'; }
-    else match.message = 'Your throw — draw, take out, or dig a deeper trench.';
+    if (match.turn === 1) { g.aiTimer = 0.9; match.message = 'GOLD to throw. Your glass lane is waiting for them.'; }
+    else match.message = 'Your throw — draw, take out, or polish a slicker lane.';
   }
 }
 requestAnimationFrame(frame);

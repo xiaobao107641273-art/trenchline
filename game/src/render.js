@@ -15,7 +15,7 @@ export function draw(ctx, g) {
   const shot = shotStone(g.stones);
   for (const s of g.stones) drawStone(ctx, s, shot && s.id === shot.id && g.phase !== 'aim');
   if (g.phase === 'aim' && g.turn === 0) drawAim(ctx, g);
-  if (g.moving) drawSweepers(ctx, g.moving, g.sweeping);
+  if (g.moving && !g.captureDemo) drawSweepers(ctx, g.moving, g.sweeping);
   ctx.restore();
   if (g.captureDemo && g.moving) drawCaptureCallout(ctx, cam, g);
   drawHud(ctx, g);
@@ -40,28 +40,33 @@ function drawAim(ctx, g) {
 }
 function drawSweepers(ctx, s, active) {
   for (const side of [-1, 1]) {
-    const x = s.x + 34, y = s.y + side * 46, t = TEAMS[s.team];
-    ctx.fillStyle = 'rgba(20,50,70,.3)';
-    ctx.beginPath(); ctx.ellipse(x + 4, y + 24, 19, 7, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = t.main; ctx.beginPath(); ctx.roundRect(x - 14, y - 18, 28, 40, 10); ctx.fill();
-    ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(x, y - 29, 12, 0, 7); ctx.fill();
-    ctx.fillStyle = t.dark; ctx.beginPath(); ctx.arc(x, y - 33, 12, Math.PI, 0); ctx.fill();
-    const sway = active ? Math.sin(performance.now() / 55 + side) * 13 : 0;
-    ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.lineTo(s.x + 18 + sway, s.y + side * 16); ctx.stroke();
-    ctx.strokeStyle = '#e8c85a'; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.moveTo(s.x + 8 + sway, s.y + side * 16); ctx.lineTo(s.x + 30 + sway, s.y + side * 16); ctx.stroke();
+    const x = s.x + 40, y = s.y + side * 52, t = TEAMS[s.team];
+    const sway = active ? Math.sin(performance.now() / 55 + side) * 12 : 0;
+    ctx.fillStyle = 'rgba(20,50,70,.28)';
+    ctx.beginPath(); ctx.ellipse(x + 2, y + 34, 20, 6, 0, 0, 7); ctx.fill();
+    // legs in a sweeping stride, torso leaning into the broom
+    ctx.strokeStyle = '#22303c'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x - 13, y + 33); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x + 15, y + 32); ctx.stroke();
+    ctx.strokeStyle = t.main; ctx.lineWidth = 17;
+    ctx.beginPath(); ctx.moveTo(x + 4, y - 20); ctx.lineTo(x - 2, y + 13); ctx.stroke();
+    // arms down the broom shaft to the brush head on the ice
+    ctx.strokeStyle = t.dark; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(x + 2, y - 14); ctx.lineTo(s.x + 26 + sway, s.y + side * 15); ctx.stroke();
+    ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x - 8, y - 26); ctx.lineTo(s.x + 22 + sway, s.y + side * 15); ctx.stroke();
+    ctx.strokeStyle = '#e8c85a'; ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(s.x + 10 + sway, s.y + side * 15); ctx.lineTo(s.x + 36 + sway, s.y + side * 15); ctx.stroke();
+    // head with team cap
+    ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(x + 6, y - 32, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = t.dark; ctx.beginPath(); ctx.arc(x + 6, y - 35, 11, Math.PI, 0); ctx.fill();
+    ctx.fillRect(x + 6, y - 37, 15, 4);
   }
-  if (active) {
-    ctx.font = '900 24px system-ui'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(14,42,58,.8)'; ctx.lineWidth = 4;
-    ctx.strokeText('SWEEPING — DIGGING THE TRENCH', s.x + 6, s.y - 96);
-    ctx.fillText('SWEEPING — DIGGING THE TRENCH', s.x + 6, s.y - 96);
-  }
+  if (active) pill(ctx, 'POLISHING THE LANE', s.x + 10, s.y - 118, '#006b96');
 }
 
 // Cover causality in one frame: dashed = the draw GOLD meant (to the
-// button), solid cyan = where RED's trench actually takes it, 18° off.
+// button), solid cyan = where RED's polished lane actually takes it.
 function drawCaptureCallout(ctx, cam, g) {
   const [mx, my] = worldToScreen(cam, g.moving.x, g.moving.y);
   const [bx, by] = worldToScreen(cam, HOUSE.x, HOUSE.y);
@@ -80,19 +85,21 @@ function drawCaptureCallout(ctx, cam, g) {
   ctx.lineTo(dx + Math.cos(ang + 2.55) * 20, dy + Math.sin(ang + 2.55) * 20);
   ctx.lineTo(dx + Math.cos(ang - 2.55) * 20, dy + Math.sin(ang - 2.55) * 20);
   ctx.closePath(); ctx.fill();
-  // labels with dark pills so they survive the contact sheet
-  pill(ctx, 'MEANT: THE BUTTON', (mx + bx) / 2 - 86, (my + by) / 2 + 58, '#173a4d');
-  pill(ctx, 'CAPTURED 18°', (mx + dx) / 2 + 66, my - 92, '#006b96');
-  // inset: how the trap was set, bottom-left
-  ctx.fillStyle = 'rgba(8,32,48,.88)';
-  ctx.beginPath(); ctx.roundRect(26, 486, 452, 142, 14); ctx.fill();
-  ctx.strokeStyle = 'rgba(0,194,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd35c'; ctx.font = '900 19px system-ui';
-  ctx.fillText('1  RED SWEEPS — DIGS THE TRENCH', 44, 520);
-  ctx.fillStyle = '#9fe8ff';
-  ctx.fillText('2  GOLD DRAWS — FALLS IN, VEERS 18°', 44, 552);
-  ctx.fillStyle = '#fff'; ctx.font = '700 17px system-ui';
-  ctx.fillText('The loser reshapes the ice. The leader pays.', 44, 590);
+  // ghost stones along the veer path: where the lane is taking it
+  for (const f of [0.38, 0.68]) {
+    const gx = mx + (dx - mx) * f, gy = my + (dy - my) * f - Math.sin(f * Math.PI) * 18;
+    ctx.globalAlpha = 0.35; ctx.fillStyle = '#e8a812';
+    ctx.beginPath(); ctx.arc(gx, gy, 15, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  pill(ctx, 'MEANT: THE BUTTON', (mx + bx) / 2 - 70, (my + by) / 2 + 64, '#173a4d');
+  pill(ctx, 'CAUGHT BY THE LANE 18°', (mx + dx) / 2 + 40, my - 96, '#006b96');
+  // polish-depth tags on the two lanes: depth is visible, not just claimed
+  ctx.font = '900 16px system-ui'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#006b96';
+  const [d3x, d3y] = worldToScreen(cam, 560, 438);
+  const [d1x, d1y] = worldToScreen(cam, 600, 300);
+  ctx.fillText('POLISH DEPTH 3', d3x, d3y);
+  ctx.fillText('DEPTH 1', d1x, d1y);
   ctx.restore();
 }
 function pill(ctx, text, x, y, bg) {
@@ -136,7 +143,7 @@ export function drawHud(ctx, g) {
   ctx.textAlign = 'left'; ctx.font = '700 21px system-ui'; ctx.fillStyle = '#fff';
   ctx.fillText(g.message, 28, 682);
   ctx.font = '600 15px system-ui'; ctx.fillStyle = '#9fc6da';
-  ctx.fillText('Mouse aim · wheel/↑↓ weight · A/D curl · click/Space throw · hold to sweep & dig · R restart', 28, 706);
+  ctx.fillText('Mouse aim · wheel weight · A/D curl · click throw · hold to sweep & polish · R restart', 28, 706);
   if (g.phase === 'aim' && g.turn === 0) {
     meter(ctx, 900, 664, 150, (g.power - 240) / 420, '#d93636', 'WEIGHT');
     meter(ctx, 1080, 664, 150, (g.spin + 1) / 2, '#2e6fb7', g.spin < 0 ? 'CURL ◀' : 'CURL ▶');
@@ -151,8 +158,8 @@ function meter(ctx, x, y, w, f, col, label) {
   ctx.beginPath(); ctx.roundRect(x, y + 2, w * Math.max(0, Math.min(1, f)), 13, 6); ctx.fill();
 }
 function drawScoreboard(ctx, g) {
-  ctx.fillStyle = 'rgba(8,26,38,.78)'; ctx.fillRect(0, 108, 1280, 540);
-  const x = 340, y = 178, w = 600, h = 368;
+  ctx.fillStyle = 'rgba(8,26,38,.45)'; ctx.fillRect(0, 108, 1280, 540);
+  const x = 150, y = 178, w = 560, h = 368;
   ctx.fillStyle = '#f4fbff'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.fill();
   ctx.strokeStyle = '#2e6fb7'; ctx.lineWidth = 4; ctx.stroke();
   ctx.textAlign = 'center'; ctx.fillStyle = '#173a4d';
@@ -160,13 +167,13 @@ function drawScoreboard(ctx, g) {
   const r = g.lastResult;
   ctx.fillText(g.phase === 'match-over'
     ? (g.score[0] === g.score[1] ? 'MATCH DRAWN' : `${g.score[0] > g.score[1] ? 'RED' : 'GOLD'} WINS THE MATCH`)
-    : (r.team < 0 ? `END ${g.end} BLANKED` : `${TEAMS[r.team].name} SCORES ${r.points}`), 640, y + 58);
+    : (r.team < 0 ? `END ${g.end} BLANKED` : `${TEAMS[r.team].name} SCORES ${r.points}`), 430, y + 58);
   ctx.font = '700 19px system-ui'; ctx.fillStyle = '#4a6b7d';
   ctx.fillText(r.team < 0 ? 'No stone in the house. Hammer stays.' :
-    `${r.points} stone${r.points > 1 ? 's' : ''} closer than the best ${TEAMS[1 - r.team].name} stone. Hammer passes.`, 640, y + 90);
+    `${r.points} stone${r.points > 1 ? 's' : ''} closer than the best ${TEAMS[1 - r.team].name} stone. Hammer passes.`, 430, y + 90);
   // per-end table
   ctx.font = '800 20px system-ui';
-  const cols = [470, 640, 810];
+  const cols = [270, 430, 590];
   ctx.fillStyle = '#173a4d'; ctx.fillText('END', cols[0], y + 140);
   ctx.fillStyle = TEAMS[0].main; ctx.fillText('RED', cols[1], y + 140);
   ctx.fillStyle = TEAMS[1].dark; ctx.fillText('GOLD', cols[2], y + 140);
@@ -177,6 +184,6 @@ function drawScoreboard(ctx, g) {
     ctx.fillText(String(s[1]), cols[2], y + 176 + i * 34);
   });
   ctx.font = '900 30px system-ui'; ctx.fillStyle = '#173a4d';
-  ctx.fillText(`TOTAL  RED ${g.score[0]} — ${g.score[1]} GOLD`, 640, y + h - 24);
+  ctx.fillText(`TOTAL  RED ${g.score[0]} — ${g.score[1]} GOLD`, 430, y + h - 24);
 }
 export { HOUSE };

@@ -1,5 +1,5 @@
 // shots.js — dossier screenshot scenes (?shot=1..4), real game state
-// rendered by the same draw path: cover trench capture, full-sheet aim,
+// rendered by the same draw path: cover lane capture, full-sheet aim,
 // mid-slide sweeping, end settlement scoreboard.
 import { HOUSE } from './config.js';
 import { makeStone } from './stones.js';
@@ -26,7 +26,7 @@ export function applyShot(g, n) {
     g.camera = { cx: 762, cy: 382, scale: 1.32 };
     g.sweeping = false;
     g.captureDemo = true;
-    g.message = 'GOLD\'s draw falls into RED\'s trench — and veers wide of the button!';
+    g.message = 'GOLD meant the button. RED\'s glass lane had other plans.';
   } else if (n === 2) { // full sheet, aiming with predicted curl
     g.end = 2; g.score = [1, 1]; g.hammer = 0; g.thrown = [3, 4]; g.phase = 'aim'; g.turn = 0;
     trench(g, 1, [[430, 300], [580, 322], [720, 344], [840, 356]], 2);
@@ -34,7 +34,8 @@ export function applyShot(g, n) {
     stone(g, 1, HOUSE.x - 30, HOUSE.y - 26); stone(g, 0, HOUSE.x + 66, HOUSE.y + 52);
     stone(g, 1, 852, 452); stone(g, 0, HOUSE.x - 128, HOUSE.y + 30);
     g.aimAngle = -0.055; g.power = 448; g.spin = 0.65;
-    g.message = 'Your throw. Aim around GOLD\'s trench — or dig a deeper one.';
+    g.message = 'Your throw. Aim around GOLD\'s lane — or polish a slicker one.';
+    g.camera = { cx: 712, cy: 372, scale: 1.07 };
   } else if (n === 3) { // mid-slide: sweeping digs the groove live
     g.end = 2; g.score = [1, 2]; g.hammer = 0; g.thrown = [4, 4]; g.phase = 'sliding';
     trench(g, 0, [[300, 430], [420, 424], [540, 416], [650, 408]], 2);
@@ -44,7 +45,7 @@ export function applyShot(g, n) {
     g.moving = stone(g, 0, 672, 406, 0.8); g.moving.vx = 210; g.moving.vy = -14;
     g.sweeping = true;
     g.camera = { cx: 712, cy: 384, scale: 1.18 };
-    g.message = 'Hold to sweep: the stone runs farther and the trench gets deeper.';
+    g.message = 'Hold to sweep: the stone runs farther and the lane gets slicker.';
   } else if (n === 4) { // settlement
     g.end = 4; g.score = [5, 3]; g.hammer = 1; g.thrown = [6, 6]; g.phase = 'match-over';
     g.endScores = [[1, 0], [0, 2], [2, 0], [2, 1]];

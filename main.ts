@@ -20,9 +20,9 @@ import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const ENTRY_TITLE = 'TRENCHLINE — your broom digs the trench their stone falls into';
-const ENTRY_MECHANISM = 'Sweeping digs permanent trenches (3 depths); later stones crossing a trench are captured and veer 18 degrees along it.';
-const ENTRY_NUMBERS = '4 ends, 12 stones, 4 rings, 2400 pebbles, 3 trench depths, 18 degree capture.';
+const ENTRY_TITLE = "GLASSLANE — the lane you polish is the lane their stone can't leave";
+const ENTRY_MECHANISM = 'Sweeping polishes a glass lane into the pebble (3 polish depths); later stones touching a lane lose grip, are captured and veer 18 degrees along it. The loser reshapes the ice.';
+const ENTRY_NUMBERS = '4 ends, 12 stones, 4 rings, 2400 pebbles, 3 polish depths, 18 degree lane capture.';
 const sheetStory =
   'Across four ends a dozen granite deliveries cross four painted rings and thousands of pebbles; ' +
   'hard brushing gouges grooves at three depths, and any later rock arriving within eighteen degrees gets hooked into the channel and steered aside.';

@@ -8,7 +8,7 @@ export class Match {
   reset() {
     this.end = 1; this.score = [0, 0]; this.endScores = [];
     this.hammer = 0; this.thrown = [0, 0]; this.turn = 1; // non-hammer throws first
-    this.phase = 'aim'; this.message = 'RED has hammer. Draw one in — and dig your trench.';
+    this.phase = 'aim'; this.message = 'RED has hammer. Draw one in — and polish your lane.';
     this.lastResult = null;
   }
   get stonesLeft() { return STONES_PER_TEAM - this.thrown[this.turn]; }
@@ -27,6 +27,6 @@ export class Match {
   }
   nextEnd() {
     this.end++; this.thrown = [0, 0]; this.turn = 1 - this.hammer; this.phase = 'aim';
-    this.message = `${this.hammer === 0 ? 'RED' : 'GOLD'} has hammer in end ${this.end}. Fresh ice — trenches filled.`;
+    this.message = `${this.hammer === 0 ? 'RED' : 'GOLD'} has hammer in end ${this.end}. Fresh ice — lanes re-pebbled.`;
   }
 }

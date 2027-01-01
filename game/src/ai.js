@@ -1,5 +1,5 @@
 // ai.js — GOLD skip: draws to the button, takes out RED shot stone when
-// it sits in the house, guards when ahead. Aims around RED trenches.
+// it sits in the house, guards when ahead. Aims around RED glass lanes.
 import { HOUSE, HACK } from './config.js';
 import { distToButton } from './stones.js';
 
@@ -26,7 +26,7 @@ export function planThrow(stones, trenches, stonesLeft, scoreDiff) {
   } else if (golds.length && scoreDiff > 0) {
     tx = HOUSE.x - 205; ty = HOUSE.y + (golds[0].y > HOUSE.y ? 26 : -26); kind = 'guard';
   }
-  // steer the aim point away from RED trench grooves crossing the lane
+  // steer the aim point away from RED polished lanes crossing the draw
   for (const s of trenches.segs) {
     if (s.team !== 0) continue;
     const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;

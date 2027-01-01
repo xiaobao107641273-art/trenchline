@@ -1,14 +1,16 @@
-// TRENCHLINE — your broom digs the trench their stone falls into.
-// Every sweep carves a permanent groove in the ice. Later stones that
-// cross a groove get captured and channelled along it, so the trailing
-// team digs a defensive trench in front of the house and the leader's
-// next draw veers down the line the loser laid.
+// GLASSLANE — the lane you polish is the lane their stone can't leave.
+// Sweeping is real curling physics: brooms warm and polish the pebble
+// into a slick glass lane. Here the lane stays polished all end, so a
+// later stone that touches it loses its grip and slides along the lane
+// instead of curling to the button. The trailing team polishes a
+// defensive lane in front of the house; the leader's next draw gets
+// caught by the ice the loser left behind. The loser reshapes the ice.
 // Real counts, shown on the cover and reconciled here:
 // 4 ends, 12 stones an end (6 a team), 4 house rings, 2,400 ice
-// pebbles, 3 trench depths, 18 degrees of trench deflection.
-export const BRAND = 'TRENCHLINE';
-export const TWIST = 'your broom digs the trench their stone falls into';
-export const NUMBERS = '4 ends · 12 stones an end · 4 house rings · 2,400 ice pebbles · 3 trench depths · 18° trench deflection';
+// pebbles, 3 polish depths, 18 degrees of lane capture.
+export const BRAND = 'GLASSLANE';
+export const TWIST = "the lane you polish is the lane their stone can't leave";
+export const NUMBERS = '4 ends · 12 stones an end · 4 house rings · 2,400 ice pebbles · 3 polish depths · 18° lane capture';
 export const ENDS = 4;
 export const STONES_PER_TEAM = 6;
 export const HOUSE_RINGS = 4;

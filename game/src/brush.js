@@ -1,6 +1,7 @@
-// brush.js — sweeping carves the trench. Grooves persist for the whole
-// end at 3 depths; a stone crossing one is captured and channelled
-// along the groove (up to 18 degrees of deflection), whoever dug it.
+// brush.js — ice memory. Sweeping polishes a glass lane into the
+// pebble; lanes persist for the whole end at 3 polish depths. A stone
+// touching a lane loses grip and is captured along it (up to 18
+// degrees of deflection), whoever polished it.
 import { TEAMS, TRENCH_DEPTHS, DEFLECT_DEG } from './config.js';
 
 export class Trenches {
@@ -26,38 +27,42 @@ export class Trenches {
     let gx = best.x2 - best.x1, gy = best.y2 - best.y1;
     const gm = Math.hypot(gx, gy) || 1; gx /= gm; gy /= gm;
     if (gx * stone.vx + gy * stone.vy < 0) { gx = -gx; gy = -gy; }
-    const k = 0.028 * best.depth; // deeper trench, harder capture
+    const k = 0.028 * best.depth; // deeper polish, harder capture
     let nx = stone.vx / sp * (1 - k) + gx * k, ny = stone.vy / sp * (1 - k) + gy * k;
     const nm = Math.hypot(nx, ny) || 1;
-    const boost = 1 + 0.0016 * best.depth; // polished groove runs faster
+    const boost = 1 + 0.0016 * best.depth; // glass lane runs faster
     stone.vx = nx / nm * sp * boost; stone.vy = ny / nm * sp * boost;
     stone.inTrench = best.team;
     return best;
   }
   draw(ctx) {
-    // glowing carved ice, never a grey road: deep-blue shadow trench,
-    // cyan glow walls, white fractured core, ice chips kicked up along
-    // the groove, team colour only as thin rails marking who dug it.
+    // A polished glass lane, not a pipe: a wide translucent ribbon of
+    // melted pebble with a bright sheen streak down its middle and a
+    // faint team tint at the edges marking who polished it. Deeper
+    // polish = wider, glossier, harder to leave.
     for (const s of this.segs) {
       const t = TEAMS[s.team];
       ctx.lineCap = 'round';
-      ctx.strokeStyle = '#084a7d'; ctx.lineWidth = 9 + s.depth * 3.2;
+      ctx.globalAlpha = 0.30 + s.depth * 0.07;
+      ctx.strokeStyle = '#1d9fd8'; ctx.lineWidth = 20 + s.depth * 7;
       seg(ctx, s);
-      ctx.strokeStyle = '#00a8e0'; ctx.lineWidth = 5 + s.depth * 2.1;
+      ctx.globalAlpha = 0.36 + s.depth * 0.07;
+      ctx.strokeStyle = '#6fd2ff'; ctx.lineWidth = 11 + s.depth * 4;
       seg(ctx, s);
-      ctx.strokeStyle = '#c8f4ff'; ctx.lineWidth = 2.2;
-      seg(ctx, s);
-      ctx.strokeStyle = t.main; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.6;
-      seg(ctx, s, -5.5 - s.depth * 1.7); seg(ctx, s, 5.5 + s.depth * 1.7);
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+      seg(ctx, s, -3.5); // sheen streak, offset like light on glass
+      ctx.globalAlpha = 0.7; ctx.strokeStyle = t.main; ctx.lineWidth = 2;
+      seg(ctx, s, -10 - s.depth * 3.4); seg(ctx, s, 10 + s.depth * 3.4);
       ctx.globalAlpha = 1;
-      // deterministic ice chips along the cut
+      // melt sparkles frozen along the lane edge
       const dx = s.x2 - s.x1, dy = s.y2 - s.y1, m = Math.hypot(dx, dy) || 1;
-      ctx.fillStyle = 'rgba(255,255,255,.9)';
-      for (let i = 0; i < 5; i++) {
-        const f = (i + 0.5) / 5, side = i % 2 ? 1 : -1;
-        const cx = s.x1 + dx * f - dy / m * side * (9 + s.depth * 2);
-        const cy = s.y1 + dy * f + dx / m * side * (9 + s.depth * 2);
-        ctx.beginPath(); ctx.arc(cx, cy, 1.8 + (i % 3), 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      for (let i = 0; i < 3; i++) {
+        const f = (i + 0.5) / 3, side = i % 2 ? 1 : -1;
+        const cx = s.x1 + dx * f - dy / m * side * (12 + s.depth * 3);
+        const cy = s.y1 + dy * f + dx / m * side * (12 + s.depth * 3);
+        ctx.beginPath(); ctx.arc(cx, cy, 1.6 + (i % 2), 0, 7); ctx.fill();
       }
     }
   }

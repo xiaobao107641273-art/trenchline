@@ -1,5 +1,5 @@
 // replay.js — ghost trail of the last thrown stone: every slide leaves
-// a fading dotted replay line, so a trench capture can be read back
+// a fading dotted replay line, so a lane capture can be read back
 // against the path the stone meant to take.
 export class GhostTrail {
   constructor() { this.pts = []; }
